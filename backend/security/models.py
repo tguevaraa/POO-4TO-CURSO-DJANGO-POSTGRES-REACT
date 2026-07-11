@@ -18,6 +18,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     date_joined = models.DateTimeField(default=timezone.now)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
     foto = models.ImageField(
         upload_to='users/%Y/%m/%d/',
         verbose_name='Archive Photo',
@@ -29,6 +30,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ["username", "first_name", "last_name"]
 
     objects = CustomUserManager()
+    all_objects = models.Manager()
 
     class Meta:
         verbose_name = _("usuario")
@@ -41,3 +43,15 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def get_full_name(self):
         return f"{self.first_name} {self.last_name}"
+
+    def soft_delete(self):
+        """Desactiva el usuario sin borrarlo físicamente (soft delete)."""
+        self.is_active = False
+        self.deleted_at = timezone.now()
+        self.save(update_fields=['is_active', 'deleted_at', 'updated_at'])
+
+    def restore(self):
+        """Reactiva un usuario desactivado."""
+        self.is_active = True
+        self.deleted_at = None
+        self.save(update_fields=['is_active', 'deleted_at', 'updated_at'])
