@@ -3,6 +3,9 @@ from .views import (
     InvoiceAnnulView, InvoiceCreateView, InvoiceDetailView, InvoiceListView,
     api_clientes, api_productos,
 )
+from .report_views import (
+    DailyClosePDFView, InvoiceListPDFView, InvoicePDFView, ReportsIndexView,
+)
 
 app_name = 'invoicing'
 urlpatterns = [
@@ -13,4 +16,9 @@ urlpatterns = [
 
     path('api/productos/', api_productos, name='api_productos'),
     path('api/clientes/', api_clientes, name='api_clientes'),
+
+    path('reports/', ReportsIndexView.as_view(), name='reports_index'),
+    path('reports/invoice/<int:pk>/pdf/', InvoicePDFView.as_view(), name='invoice_pdf'),
+    path('reports/daily-close/', DailyClosePDFView.as_view(), name='daily_close_pdf'),
+    path('reports/invoice-list/', InvoiceListPDFView.as_view(), name='invoice_list_pdf'),
 ]
